@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Personlig træningsplan med kettlebell, Zwift, historik og progression.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Min træning</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#2b3a52;--txt:#f4f7fb;--muted:#a8b4c6;--accent:#8bd3a8;--blue:#8ebeff;--danger:#ff9d9d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+header{padding:24px 2px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:27px;margin:0;letter-spacing:-.7px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0}.sub{color:var(--muted);font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}.tab,.btn{border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:var(--panel);color:var(--txt);font-weight:600}.tab{font-size:13px}.tab.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#102018}.btn.secondary{background:var(--panel2)}.btn.danger{color:var(--danger)}.btn.small{padding:7px 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:9px 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:12px}.day.selected{outline:2px solid var(--accent)}.day.done{background:#183629;border-color:#37664c}.metric{font-size:25px;font-weight:750}.muted{color:var(--muted)}.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.progress>i{display:block;height:100%;background:var(--accent);width:0}.exercise{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#101a2a}.exercise p{color:var(--muted);font-size:13px;margin:8px 0}.sethead,.setrow{display:grid;grid-template-columns:30px 1fr 1fr 36px;gap:7px;align-items:center}.sethead{color:var(--muted);font-size:11px;margin:10px 0 5px}.setrow{margin:6px 0}.setrow input{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:9px 7px}.setrow button{background:transparent;color:var(--muted);border:0;font-size:18px}.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}.hidden{display:none!important}.badge{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 8px;color:var(--muted)}.historyitem{padding:12px 0;border-bottom:1px solid var(--line)}.historyitem:last-child{border:0}.record{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.record:last-child{border:0}label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.empty{padding:25px 10px;text-align:center;color:var(--muted)}.notice{font-size:12px;color:var(--muted);line-height:1.5}.footer{color:var(--muted);font-size:11px;text-align:center;padding:18px 0}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.day{font-size:14px;padding:12px 5px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>Min træning</h1><div class="sub">Kettlebell · Zwift · progression</div></div><span class="badge" id="installState">Klar til brug</span></header>
+<nav class="tabs">
+<button class="tab active" data-tab="oversigt">Uge</button>
+<button class="tab" data-tab="traening">Træning</button>
+<button class="tab" data-tab="historik">Historik</button>
+<button class="tab" data-tab="progression">Progression</button>
+</nav>
+
+<section id="oversigt" class="view">
+<div class="panel">
+ <div class="row"><div><div class="sub">Denne uges gennemførte træning</div><div class="metric" id="weekCount">0 / 7</div></div><div style="text-align:right"><div class="sub">Træninger i alt</div><div class="metric" id="totalCount">0</div></div></div>
+ <div class="progress" style="margin-top:12px"><i id="weekBar"></i></div>
+</div>
+<div class="panel">
+ <h2>Ugeplan</h2><div class="grid" id="weekDays"></div>
+ <p class="notice" style="margin-bottom:0">Vælg en dag for at åbne dagens program. Grøn markering betyder, at du har gemt en gennemført træning på dagen.</p>
+</div>
+<div class="panel">
+ <div class="row"><h2 style="margin:0">Næste træning</h2><span class="badge" id="nextType">Styrke</span></div>
+ <h3 id="nextName" style="margin:12px 0 4px">Mandag – Kettlebell A</h3><div class="sub" id="nextDesc">Styrketræning · 20–30 minutter</div>
+ <button class="btn primary" style="width:100%;margin-top:14px" id="goNext">Åbn træning</button>
+</div>
+<div class="panel">
+ <h2>Træningsregler</h2>
+ <ul class="notice" style="padding-left:18px;margin-bottom:0">
+ <li>Uge 1–2: start med 2 sæt pr. styrkeøvelse.</li><li>Derefter 3 sæt, hvis du restituerer fint.</li><li>Hold 2–3 gentagelser i reserve; undgå maxløft.</li><li>Øg først vægten, når teknikken er stabil.</li><li>Start Zwift roligt de første to uger.</li><li>Ingen kettlebell swings i begyndelsen.</li>
+ </ul>
+</div>
+</section>
+
+<section id="traening" class="view hidden">
+<div class="panel">
+ <h2>Vælg træningsdag</h2><select class="field" id="daySelect"></select>
+ <div class="row" style="margin-top:12px"><div><h3 id="workoutTitle">Mandag – Kettlebell A</h3><div class="sub" id="workoutMeta"></div></div><span class="badge" id="workoutBadge">Styrke</span></div>
+</div>
+<div id="exerciseList"></div>
+<div class="panel">
+ <label for="sessionNote">Noter til træningen</label><textarea class="field" id="sessionNote" rows="3" placeholder="Energi, teknik, hvordan det føltes..."></textarea>
+ <div class="actions" style="margin-top:12px"><button class="btn primary" id="saveWorkout">Gem gennemført træning</button><button class="btn secondary" id="clearWorkout">Ryd felter</button></div>
+ <p class="notice">Når du gemmer, registreres dagens træning med dato og dine sæt. Du kan rette en træning ved at gemme den igen samme dag.</p>
+</div>
+</section>
+
+<section id="historik" class="view hidden">
+<div class="panel"><div class="row"><h2 style="margin:0">Træningshistorik</h2><span class="badge" id="historyTotal">0 gemt</span></div><div id="historyList"></div></div>
+</section>
+
+<section id="progression" class="view hidden">
+<div class="panel"><h2>Styrkeudvikling</h2><p class="notice">Viser din højeste registrerede vægt pr. øvelse. Registrér vægten i hvert sæt for at følge udviklingen.</p><div id="progressList"></div></div>
+<div class="panel"><h2>Personlige rekorder</h2><div id="recordsList"></div></div>
+</section>
+
+<div class="panel">
+ <h3>Backup af dine data</h3><p class="notice">Dine træningsdata gemmes lokalt på denne telefon og synkroniseres ikke automatisk til andre enheder. Lav en backup jævnligt.</p>
+ <div class="actions"><button class="btn secondary" id="exportBtn">Eksportér backup</button><button class="btn secondary" id="importBtn">Importér backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+</div>
+<div class="footer">Min træning · Data gemmes på denne enhed</div>
+</div>
+<script>
+const PLAN={
+"Mandag":{title:"Kettlebell A",type:"Styrke",meta:"20–30 min",items:[
+["Goblet squat","3 × 10","8 kg","Hold kettlebellen foran brystet. Sænk hoften mellem benene, og pres dig op gennem fødderne."],
+["Kettlebell deadlift","3 × 12","11 kg","Kettlebellen starter på gulvet mellem fødderne. Bøj hofter og knæ, hold ryggen neutral, og rejs dig op."],
+["En-arms row","3 × 10 pr. arm","8 kg","Støt den frie hånd på en stabil bænk. Træk albuen bagud mod hoften."],
+["Floor press","3 × 10 pr. arm","5 kg","Lig på ryggen med bøjede knæ. Pres kettlebellen op over brystet, og sænk kontrolleret."]]},
+"Tirsdag":{title:"Zwift – rolig endurance",type:"Zwift",meta:"30–45 min · Zone 1–2",items:[
+["Rolig cykling","30–45 min","Zone 1–2","Kør jævnt og roligt. Du skal kunne føre en almindelig samtale."]]},
+"Onsdag":{title:"Restitution",type:"Rest",meta:"Let bevægelse",items:[
+["Gåtur og mobilitet","Efter behov","Let","Gå en tur og lav eventuelt let mobilitet. Ingen hård træning."]]},
+"Torsdag":{title:"Zwift – moderat",type:"Zwift",meta:"30–45 min · start roligt",items:[
+["Cykling","30–45 min","Zone 2–3","De første to uger køres roligt. Senere: 10 min opvarmning, 3 × 5 min moderat med 3 min let imellem og rolig afslutning."]]},
+"Fredag":{title:"Kettlebell B",type:"Styrke",meta:"20–30 min",items:[
+["Romanian deadlift (RDL)","3 × 10","8–11 kg","Start stående. Hold let bøjede knæ, skub hoften bagud, og lad kettlebellen glide langs benene. Rejs dig igen; sæt ikke kettlebellen på gulvet mellem gentagelser."],
+["Reverse lunges","3 × 8 pr. ben","5 kg","Hold kettlebellen ved brystet. Træd bagud, sænk kontrolleret, og pres dig tilbage."],
+["En-arms shoulder press","3 × 8 pr. arm","2–5 kg","Pres kettlebellen lodret over hovedet. Spænd mave og baller, og undgå at svaje i ryggen."],
+["Suitcase carry","3 × 30 sek. pr. side","8 kg","Gå med kettlebellen i én hånd. Hold kroppen oprejst uden at hælde til siden."]]},
+"Lørdag":{title:"Valgfri aktivitet",type:"Valgfri",meta:"30–45 min",items:[
+["Gåtur eller let Zwift","30–45 min","Let","Valgfri rolig aktivitet. Spring over, hvis kroppen har brug for hvile."]]},
+"Søndag":{title:"Hviledag",type:"Hvile",meta:"Ingen planlagt træning",items:[
+["Hvile","–","–","Ingen planlagt træning."]]}
+};
+const DAYS=Object.keys(PLAN), KEY="minTraeningV1";
+let data=loadData(), selectedDay="Mandag", draft={};
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:[]}}catch(e){return{sessions:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateLabel(s){return new Date(s+"T12:00:00").toLocaleDateString("da-DK",{day:"numeric",month:"short",year:"numeric"})}
+function weekStart(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return dateKey(x)}
+function sessionFor(day,date=dateKey()){return data.sessions.find(s=>s.day===day&&s.date===date)}
+function switchTab(tab){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==tab));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));if(tab==="historik")renderHistory();if(tab==="progression")renderProgress()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function initDraft(day){selectedDay=day;const old=sessionFor(day);draft={};PLAN[day].items.forEach((it,i)=>{let sets=old?.items?.[i]?.sets||[];let count=day==="Mandag"||day==="Fredag"?2:1;draft[i]=Array.from({length:Math.max(count,sets.length)},(_,j)=>sets[j]?{weight:sets[j].weight,reps:sets[j].reps,done:sets[j].done}:{weight:defaultWeight(it[2]),reps:defaultReps(it[1]),done:false})});document.getElementById("sessionNote").value=old?.note||"";renderWorkout()}
+function defaultWeight(s){let m=s.match(/[\d]+(?:[.,]\d+)?/);return m?m[0].replace(",","."):""}
+function defaultReps(s){let m=s.match(/(\d+)\s*×\s*(\d+)/);return m?m[2]:""}
+function renderWorkout(){
+ let p=PLAN[selectedDay];document.getElementById("daySelect").value=selectedDay;document.getElementById("workoutTitle").textContent=selectedDay+" – "+p.title;document.getElementById("workoutMeta").textContent=p.meta;document.getElementById("workoutBadge").textContent=p.type;
+ let host=document.getElementById("exerciseList");host.innerHTML="";
+ p.items.forEach((it,i)=>{let el=document.createElement("div");el.className="exercise";let sets=draft[i]||[];el.innerHTML=`<div class="row"><h3>${i+1}. ${it[0]}</h3><span class="badge">${it[2]}</span></div><p>${it[3]}</p><div class="sethead"><span>Sæt</span><span>Vægt (kg)</span><span>Reps / tid</span><span>✓</span></div><div class="sets"></div><button class="btn small secondary addset" style="margin-top:7px">+ Tilføj sæt</button>`;let list=el.querySelector(".sets");sets.forEach((s,j)=>{let row=document.createElement("div");row.className="setrow";row.innerHTML=`<span class="muted">${j+1}</span><input inputmode="decimal" aria-label="Vægt sæt ${j+1}" placeholder="kg" value="${s.weight??""}"><input inputmode="decimal" aria-label="Gentagelser sæt ${j+1}" placeholder="reps/min" value="${s.reps??""}"><input type="checkbox" aria-label="Sæt gennemført" ${s.done?"checked":""} style="width:22px;height:22px;accent-color:var(--accent)">`;let [w,r,c]=row.querySelectorAll("input");w.oninput=()=>s.weight=w.value;r.oninput=()=>s.reps=r.value;c.onchange=()=>s.done=c.checked;list.appendChild(row)});el.querySelector(".addset").onclick=()=>{draft[i].push({weight:defaultWeight(it[2]),reps:defaultReps(it[1]),done:false});renderWorkout()};host.appendChild(el)});
+}
+document.getElementById("daySelect").innerHTML=DAYS.map(d=>`<option>${d}</option>`).join("");
+document.getElementById("daySelect").onchange=e=>initDraft(e.target.value);
+document.getElementById("saveWorkout").onclick=()=>{let entry={day:selectedDay,date:dateKey(),title:PLAN[selectedDay].title,type:PLAN[selectedDay].type,note:document.getElementById("sessionNote").value,items:PLAN[selectedDay].items.map((it,i)=>({name:it[0],sets:(draft[i]||[]).map(s=>({...s}))})),savedAt:new Date().toISOString()};let idx=data.sessions.findIndex(s=>s.day===entry.day&&s.date===entry.date);if(idx>=0)data.sessions[idx]=entry;else data.sessions.push(entry);persist();alert("Træningen er gemt på denne telefon.");};
+document.getElementById("clearWorkout").onclick=()=>initDraft(selectedDay);
+function renderOverview(){
+ let start=weekStart(),week=data.sessions.filter(s=>s.date>=start&&s.date<=dateKey());document.getElementById("weekCount").textContent=week.length+" / 7";document.getElementById("totalCount").textContent=data.sessions.length;document.getElementById("weekBar").style.width=Math.min(100,week.length/7*100)+"%";
+ let grid=document.getElementById("weekDays");grid.innerHTML="";DAYS.forEach((d,i)=>{let b=document.createElement("button");b.className="day"+(d===selectedDay?" selected":"")+(week.some(s=>s.day===d)?" done":"");b.innerHTML=`<b>${["Man","Tir","Ons","Tor","Fre","Lør","Søn"][i]}</b><br>${week.some(s=>s.day===d)?"✓":PLAN[d].type==="Styrke"?"●":"·"}`;b.onclick=()=>{initDraft(d);switchTab("traening")};grid.appendChild(b)});
+ let today=new Date().getDay(),idx=today===0?6:today-1;let next=DAYS[idx];if(PLAN[next].type==="Hvile"||PLAN[next].type==="Rest")next="Mandag";document.getElementById("nextType").textContent=PLAN[next].type;document.getElementById("nextName").textContent=next+" – "+PLAN[next].title;document.getElementById("nextDesc").textContent=PLAN[next].meta;document.getElementById("goNext").onclick=()=>{initDraft(next);switchTab("traening")};
+}
+function renderHistory(){
+ let host=document.getElementById("historyList");document.getElementById("historyTotal").textContent=data.sessions.length+" gemt";host.innerHTML="";
+ let arr=[...data.sessions].sort((a,b)=>b.date.localeCompare(a.date));if(!arr.length){host.innerHTML='<div class="empty">Ingen træninger gemt endnu.</div>';return}
+ arr.forEach(s=>{let div=document.createElement("div");div.className="historyitem";let done=s.items.reduce((n,it)=>n+it.sets.filter(x=>x.done).length,0);div.innerHTML=`<div class="row"><div><b>${s.day} · ${s.title}</b><div class="sub">${dateLabel(s.date)} · ${done} sæt markeret</div></div><button class="btn small secondary">Åbn</button></div>${s.note?`<p class="notice">${escapeHtml(s.note)}</p>`:""}`;div.querySelector("button").onclick=()=>{initDraft(s.day);if(s.date!==dateKey()){document.getElementById("sessionNote").value=s.note||"";draft=Object.fromEntries(s.items.map((it,i)=>[i,it.sets.map(x=>({...x}))]));renderWorkout();}switchTab("traening")};host.appendChild(div)});
+}
+function renderProgress(){
+ let best={};data.sessions.forEach(s=>s.items.forEach(it=>it.sets.forEach(set=>{let w=parseFloat(String(set.weight).replace(",","."));if(Number.isFinite(w)&&w>0){best[it.name]=Math.max(best[it.name]||0,w)}})));
+ let host=document.getElementById("progressList");host.innerHTML="";let keys=Object.keys(best).sort();if(!keys.length)host.innerHTML='<div class="empty">Registrér vægt i dine sæt for at se progression.</div>';keys.forEach(k=>{let d=document.createElement("div");d.className="record";d.innerHTML=`<span>${escapeHtml(k)}</span><b>${best[k]} kg</b>`;host.appendChild(d)});
+ let rec=document.getElementById("recordsList");rec.innerHTML="";let max=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!max.length)rec.innerHTML='<div class="empty">Dine rekorder vises her, når du har registreret træninger.</div>';max.forEach(([k,v])=>{let d=document.createElement("div");d.className="record";d.innerHTML=`<span>${escapeHtml(k)}</span><b>${v} kg</b>`;rec.appendChild(d)});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderAll(){renderOverview();if(!document.getElementById("historik").classList.contains("hidden"))renderHistory();if(!document.getElementById("progression").classList.contains("hidden"))renderProgress()}
+document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="min-traening-backup-"+dateKey()+".json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.sessions))throw Error();if(confirm("Importér backup? Eksisterende data bliver erstattet.")){data=x;persist();alert("Backup importeret.")}}catch(err){alert("Filen kunne ikke læses som en gyldig backup.")}e.target.value=""};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+initDraft("Mandag");renderAll();
+</script>
+</body></html>
